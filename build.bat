@@ -1,6 +1,6 @@
 @echo off
 setlocal
-set "APP_VERSION=1.2.3"
+set "APP_VERSION=1.2.4"
 cd /d "%~dp0"
 
 echo [1/3] Python environment...
