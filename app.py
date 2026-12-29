@@ -29,7 +29,7 @@ if sys.stdout is None:
 if sys.stderr is None:
     sys.stderr = open(os.devnull, "w")
 
-VERSION = "1.2.3"
+VERSION = "1.2.4"
 
 # --------------------------------------------------------------------------
 # Пути к встроенным бинарникам
