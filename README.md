@@ -4,7 +4,7 @@
 
 **Настольная программа для Windows, которая скачивает видео с YouTube и позволяет гибко настраивать качество, форматы и кодеки.**
 
-[![Версия](https://img.shields.io/badge/версия-1.2.3-blue)](https://github.com/Yokushiro/YT-Downloader/releases)
+[![Версия](https://img.shields.io/badge/версия-1.2.4-blue)](https://github.com/Yokushiro/YT-Downloader/releases)
 [![Платформа](https://img.shields.io/badge/платформа-Windows%2010%2F11-0078D6)](#системные-требования)
 [![Автор](https://img.shields.io/badge/автор-Yokushiro-8A2BE2)](https://github.com/Yokushiro)
 
