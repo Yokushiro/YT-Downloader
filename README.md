@@ -2,103 +2,129 @@
 
 # YT Downloader
 
-**A Windows desktop YouTube downloader with smart stream selection and GPU-aware conversion.**
+**Настольная программа для Windows, которая скачивает видео с YouTube и позволяет гибко настраивать качество, форматы и кодеки.**
 
-[![Version](https://img.shields.io/badge/version-1.2.3-blue)](https://github.com/Yokushiro/YT-Downloader/releases)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6)](#requirements)
-[![Author](https://img.shields.io/badge/author-Yokushiro-8A2BE2)](https://github.com/Yokushiro)
+[![Версия](https://img.shields.io/badge/версия-1.2.3-blue)](https://github.com/Yokushiro/YT-Downloader/releases)
+[![Платформа](https://img.shields.io/badge/платформа-Windows%2010%2F11-0078D6)](#системные-требования)
+[![Автор](https://img.shields.io/badge/автор-Yokushiro-8A2BE2)](https://github.com/Yokushiro)
 
-*Download only what you need. Convert only what you must.*
+*Скачивайте только то, что нужно. Конвертируйте только то, что необходимо.*
 
 </div>
 
-## Features
+## Возможности
 
-- **Smart format pipeline** — inspect available video and audio streams before downloading.
-- **Exact resolution selection** — when a specific resolution is requested, the app does not silently substitute a lower one.
-- **Stream-copy first** — compatible streams are copied without re-encoding; when possible, the output is assembled with a lossless remux.
-- **Independent audio/video conversion** — only the stream that does not match the requested output is transcoded.
-- **Output verification** — FFprobe checks the resulting container, resolution and codecs.
-- **GPU / CPU encoding modes** — Auto, strict GPU, or CPU. Available hardware encoders depend on GPU, driver, codec and FFmpeg build.
-- **YouTube cookies support** — browser-based authentication and Netscape `cookies.txt` workflow.
-- **Detailed logs** — processing stages and diagnostic messages.
+- **Умный подбор форматов** — программа анализирует доступные видео- и аудиопотоки перед загрузкой.
+- **Выбор разрешения** — если запрошенное разрешение недоступно, программа сообщает об этом, а не подменяет его более низким незаметно для пользователя.
+- **Без лишнего перекодирования** — если исходные потоки подходят под настройки, они сохраняются без повторного сжатия и объединяются в итоговый файл.
+- **Раздельная конвертация аудио и видео** — преобразуются только те потоки, которые не соответствуют выбранным параметрам.
+- **Проверка результата** — программа проверяет разрешение, кодеки и контейнер готового файла.
+- **Аппаратное и программное кодирование** — режимы Auto, GPU и CPU.
+- **Поддержка YouTube Cookies** — загрузка видео, для которых требуется авторизация.
+- **Подробный журнал работы** — отображение этапов обработки и диагностических сообщений.
 
-## Encoding modes
+## Режимы кодирования
 
-| Mode | Behaviour |
+| Режим | Описание |
 |---|---|
-| **Auto** | Tries a compatible hardware encoder; falls back to CPU when hardware encoding is unavailable. |
-| **GPU** | Requires a working compatible hardware encoder. It does not silently fall back to CPU. |
-| **CPU** | Uses software encoding through FFmpeg. |
+| **Auto (Авто)** | Программа пытается использовать совместимый аппаратный кодировщик. Если это невозможно, переключается на CPU. |
+| **GPU** | Принудительное аппаратное кодирование. Если подходящий кодировщик недоступен или не запускается, программа сообщает об ошибке и не переключается незаметно на CPU. |
+| **CPU** | Программное кодирование с использованием процессора. |
 
-Supported hardware backends exposed by the bundled FFmpeg may include NVIDIA NVENC, AMD AMF and Intel Quick Sync (QSV). This does **not** mean every GPU supports every codec. The app probes an actual encode because listing an encoder in FFmpeg is not proof that the installed driver can initialize it.
+В зависимости от видеокарты, драйвера и сборки FFmpeg могут использоваться технологии:
 
-### Conversion quality presets
+- **NVIDIA NVENC** — аппаратное кодирование на совместимых видеокартах NVIDIA.
+- **AMD AMF** — аппаратное кодирование на совместимых видеокартах AMD.
+- **Intel Quick Sync (QSV)** — аппаратное кодирование на совместимой графике Intel.
 
-The **Faster / Balanced / Quality** selector controls the quality-versus-speed trade-off during transcoding:
+Наличие кодировщика в списке FFmpeg ещё не гарантирует, что драйвер и видеокарта смогут его запустить. Поэтому программа проверяет возможность реального кодирования. Поддержка конкретных кодеков зависит от поколения видеокарты.
 
-- **Faster** — prioritizes encoding speed; generally uses faster presets and may produce larger files at comparable visual quality.
-- **Balanced** — middle ground between speed, compression efficiency and visual quality.
-- **Quality** — prioritizes compression efficiency and visual quality; takes longer.
+## Качество конвертации: Быстро, Баланс и Качество
 
-The app maps these choices to encoder-specific settings. CPU x264, NVENC, AMF and QSV do not share identical quality parameters, so the same label is a practical intent, not a promise of identical bitrate, file size or image quality across different GPUs. These presets matter only when a stream is actually re-encoded; stream copy/remux does not use them.
+Этот параметр определяет компромисс между скоростью обработки, эффективностью сжатия и визуальным качеством **только при перекодировании**.
 
-## Requirements
+- **Быстро** — приоритет скорости. Конвертация занимает меньше времени, но для сопоставимого визуального качества файл может получиться больше.
+- **Баланс** — универсальный компромисс между скоростью, качеством и размером файла.
+- **Качество** — приоритет визуального качества и эффективности сжатия. Обработка обычно занимает больше времени.
 
-- Windows 10/11 x64.
-- Internet connection for the build process and downloading media.
-- Python 3.10+ and Inno Setup 6 to build the Windows application.
-- FFmpeg and Deno are downloaded by `fetch_binaries.ps1` during build.
+Настройки подбираются отдельно для каждого типа кодировщика. Например, CPU x264, NVIDIA NVENC, AMD AMF и Intel QSV используют разные параметры управления качеством. Поэтому одинаковое название профиля не гарантирует одинаковый битрейт, размер файла или визуальный результат на разных видеокартах.
 
-## Build from source
+**Важно:** если исходные видео- и аудиопотоки уже соответствуют выбранным параметрам, программа просто скачает и объединит их. В этом случае конвертация не запускается, а выбранный профиль качества не влияет на результат.
 
-1. Install Python 3.10+ (include the Python launcher) and [Inno Setup 6](https://jrsoftware.org/isdl.php).
-2. Clone this repository:
+## Умная обработка видео
 
-   ```powershell
-   git clone https://github.com/Yokushiro/YT-Downloader.git
-   cd YT-Downloader
-   ```
+YT Downloader старается сохранить исходное качество и не тратить время на ненужную конвертацию.
 
-3. Run `build.bat`.
-4. The portable executable is created at `dist/YT-Downloader.exe`. If Inno Setup is installed, the installer is created in `installer/`.
+1. Программа анализирует доступные на YouTube форматы.
+2. Выбирает подходящий исходный видеопоток и аудиопоток.
+3. Загружает необходимые потоки.
+4. Сохраняет без перекодирования те потоки, которые уже соответствуют настройкам.
+5. При необходимости отдельно конвертирует видео, аудио или оба потока.
+6. Объединяет их в выбранный контейнер.
+7. Проверяет параметры итогового файла.
 
-The build script downloads pinned FFmpeg binaries and Deno. If your network blocks certificate revocation checks, the FFmpeg downloader has a `curl --ssl-no-revoke` fallback. Use it only as a network-compatibility fallback; normal certificate-chain and hostname validation remain enabled.
+Например, если вы выбрали MP4, H.264 и AAC, а исходное видео уже имеет H.264, но аудио доступно только в Opus, программа может перекодировать только аудио, не затрагивая видеоряд.
 
-## YouTube cookies
+## Форматы, разрешение и кодеки
 
-If YouTube requires authentication, export cookies in Netscape `cookies.txt` format and select the file in the application. See [docs/COOKIES.md](docs/COOKIES.md).
+Пользователь может выбирать доступные варианты:
 
-## Documentation
+- **Разрешение:** от стандартных вариантов до 4K (2160p), если такое качество предоставляется источником.
+- **Видеокодеки:** H.264 (AVC), H.265 (HEVC), VP9, AV1 и другие варианты, поддерживаемые программой и FFmpeg.
+- **Аудиокодеки:** AAC, Opus, Vorbis, MP3 и другие поддерживаемые варианты.
+- **Контейнеры:** MP4, MKV, WebM, MOV и другие доступные форматы.
 
-- [Changelog](docs/CHANGELOG-RU.md)
-- [GPU encoding guide](docs/GPU-ENCODING.md)
-- [Cookies guide](docs/COOKIES.md)
-- [Build and troubleshooting](docs/BUILDING.md)
+Набор доступных исходных потоков определяется самим YouTube. Если нужного разрешения у источника нет, программа предупредит об этом.
 
-## Known limitations
+## Установка и запуск
 
-- Hardware encoding availability depends on the exact GPU model, driver version, FFmpeg build and requested codec.
-- VP9 output uses software encoding in the current implementation.
-- Downloading and remuxing are not accelerated by the video encoder; GPU acceleration applies to supported transcoding stages.
-- YouTube may change its delivery/authentication mechanisms. Keep yt-dlp updated from the application when downloads stop working.
+1. Откройте раздел [Releases](https://github.com/Yokushiro/YT-Downloader/releases).
+2. Скачайте последнюю опубликованную версию для Windows.
+3. Если скачан архив, распакуйте его в удобную папку.
+4. Запустите `YT-Downloader.exe`.
 
-## Publish the source and build a release
+Загружайте программу только из официального репозитория проекта.
 
-The repository includes a Windows GitHub Actions workflow. To upload the source tree from this ZIP and trigger the `v1.2.3` release workflow:
+## Авторизация на YouTube (Cookies)
 
-1. Extract the project ZIP.
-2. Open PowerShell in the extracted project folder.
-3. Run `Set-ExecutionPolicy -Scope Process Bypass` if the current policy blocks local scripts.
-4. Run `.\publish-to-github.ps1`.
-5. Sign in through Git Credential Manager if Git requests authentication, then monitor the Actions page.
+Некоторые видео доступны только после входа в аккаунт YouTube. Для таких случаев программа поддерживает файл cookies в формате Netscape (`cookies.txt`).
 
-The workflow creates the GitHub Release and attaches `YT-Downloader.exe` after the build succeeds. Do not treat a failed or still-running workflow as a published binary release.
+Подробная инструкция по получению файла доступна в [руководстве по Cookies](docs/COOKIES.md), а также через соответствующую кнопку в программе.
 
-## Support the project
+**Не передавайте файл cookies другим людям и не публикуйте его в интернете:** он может предоставлять доступ к вашей авторизованной сессии.
 
-If YT Downloader is useful to you, you can support development on [Boosty](https://boosty.to/yokushiro/donate).
+## Системные требования
 
-## Credits
+- Windows 10 или Windows 11 (64-разрядная версия).
+- Подключение к интернету.
+- Для аппаратного кодирования — совместимая видеокарта и установленный драйвер.
+- Для программного кодирования достаточно совместимого процессора.
 
-Created by **Lev (Yokushiro) Afanasyev**. Uses [yt-dlp](https://github.com/yt-dlp/yt-dlp), [FFmpeg](https://ffmpeg.org/) and [Deno](https://deno.com/).
+## Документация
+
+- [История изменений](docs/CHANGELOG-RU.md)
+- [Руководство по GPU-кодированию](docs/GPU-ENCODING.md)
+- [Инструкция по Cookies](docs/COOKIES.md)
+- [Сборка и устранение неполадок](docs/BUILDING.md)
+
+## Известные ограничения
+
+- Доступность аппаратного кодирования зависит от модели видеокарты, версии драйвера, сборки FFmpeg и выбранного кодека.
+- Загрузка видео и простое объединение потоков не ускоряются видеокодировщиком. GPU используется на этапах поддерживаемой конвертации.
+- YouTube может менять механизмы доставки видео и авторизации. Если загрузка перестала работать, проверьте наличие обновлений yt-dlp в программе.
+
+## Обратная связь
+
+Если вы обнаружили ошибку, столкнулись с проблемой или хотите предложить улучшение, создайте [обращение в Issues](https://github.com/Yokushiro/YT-Downloader/issues).
+
+При описании ошибки укажите версию программы, версию Windows и модель видеокарты. Не прикладывайте cookies, пароли и другие личные данные.
+
+## Поддержать проект
+
+Если YT Downloader оказался полезен, вы можете поддержать дальнейшую разработку на [Boosty](https://boosty.to/yokushiro/donate).
+
+## Благодарности
+
+Разработчик: **Лев Афанасьев (Yokushiro)**.
+
+В проекте используются [yt-dlp](https://github.com/yt-dlp/yt-dlp), [FFmpeg](https://ffmpeg.org/) и [Deno](https://deno.com/).
