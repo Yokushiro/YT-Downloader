@@ -1,74 +1,104 @@
+<div align="center">
+
 # YT Downloader
 
-**Yokushiro · Windows desktop video downloader**
+**A Windows desktop YouTube downloader with smart stream selection and GPU-aware conversion.**
 
-YT Downloader is a Windows desktop application built around `yt-dlp` and FFmpeg. It provides selectable output formats, video and audio codecs, resolution options, cookie-based authentication, and a Smart Pipeline intended to avoid unnecessary re-encoding.
+[![Version](https://img.shields.io/badge/version-1.2.3-blue)](https://github.com/Yokushiro/YT-Downloader/releases)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6)](#requirements)
+[![Author](https://img.shields.io/badge/author-Yokushiro-8A2BE2)](https://github.com/Yokushiro)
 
-> **Release status:** v1.2.3 project files are being prepared. Hardware encoding and clean-install behavior must be validated on additional Windows systems before this release is considered production-ready.
+*Download only what you need. Convert only what you must.*
+
+</div>
 
 ## Features
 
-- Download video and audio using yt-dlp.
-- Choose resolution, output container, video codec, and audio codec.
-- Smart Pipeline: inspect available source formats; preserve compatible streams and remux where possible; convert only streams that do not match the selected output settings.
-- CPU encoding and hardware encoder discovery for NVIDIA NVENC, AMD AMF, and Intel Quick Sync, subject to GPU, driver, and FFmpeg support.
-- Encoding profiles: Faster, Balanced, and Quality. These map to encoder-specific controls and are not guaranteed to produce identical bitrates or file sizes across hardware vendors.
-- Final-output inspection with FFprobe.
-- YouTube cookie import for videos requiring authentication.
+- **Smart format pipeline** — inspect available video and audio streams before downloading.
+- **Exact resolution selection** — when a specific resolution is requested, the app does not silently substitute a lower one.
+- **Stream-copy first** — compatible streams are copied without re-encoding; when possible, the output is assembled with a lossless remux.
+- **Independent audio/video conversion** — only the stream that does not match the requested output is transcoded.
+- **Output verification** — FFprobe checks the resulting container, resolution and codecs.
+- **GPU / CPU encoding modes** — Auto, strict GPU, or CPU. Available hardware encoders depend on GPU, driver, codec and FFmpeg build.
+- **YouTube cookies support** — browser-based authentication and Netscape `cookies.txt` workflow.
+- **Detailed logs** — processing stages and diagnostic messages.
 
 ## Encoding modes
 
-| Mode | Behavior |
+| Mode | Behaviour |
 |---|---|
-| Auto | Try a compatible hardware encoder, then fall back to CPU when appropriate. |
-| GPU | Require an available hardware encoder; do not silently fall back to CPU. |
-| CPU | Use software encoding. |
+| **Auto** | Tries a compatible hardware encoder; falls back to CPU when hardware encoding is unavailable. |
+| **GPU** | Requires a working compatible hardware encoder. It does not silently fall back to CPU. |
+| **CPU** | Uses software encoding through FFmpeg. |
 
-### Conversion quality
+Supported hardware backends exposed by the bundled FFmpeg may include NVIDIA NVENC, AMD AMF and Intel Quick Sync (QSV). This does **not** mean every GPU supports every codec. The app probes an actual encode because listing an encoder in FFmpeg is not proof that the installed driver can initialize it.
 
-- **Faster** prioritizes encoding speed and may produce larger files at comparable visual quality.
-- **Balanced** aims for a practical compromise between speed and quality.
-- **Quality** spends more time on encoding to preserve detail at a comparable output size or quality target.
+### Conversion quality presets
 
-The exact rate-control implementation differs by encoder (for example, x264 CRF versus NVENC/AMF/QSV quality controls). A preset is a preference, not a promise of a fixed bitrate, size, or identical quality across devices.
+The **Faster / Balanced / Quality** selector controls the quality-versus-speed trade-off during transcoding:
+
+- **Faster** — prioritizes encoding speed; generally uses faster presets and may produce larger files at comparable visual quality.
+- **Balanced** — middle ground between speed, compression efficiency and visual quality.
+- **Quality** — prioritizes compression efficiency and visual quality; takes longer.
+
+The app maps these choices to encoder-specific settings. CPU x264, NVENC, AMF and QSV do not share identical quality parameters, so the same label is a practical intent, not a promise of identical bitrate, file size or image quality across different GPUs. These presets matter only when a stream is actually re-encoded; stream copy/remux does not use them.
 
 ## Requirements
 
 - Windows 10/11 x64.
-- Python 3.12+ for source execution (the build script installs project dependencies).
-- FFmpeg/FFprobe supplied by `scripts/fetch_binaries.ps1` / `fetch_binaries.ps1`.
-- For hardware encoding: a supported GPU, a compatible vendor driver, and an FFmpeg build containing the required encoder.
+- Internet connection for the build process and downloading media.
+- Python 3.10+ and Inno Setup 6 to build the Windows application.
+- FFmpeg and Deno are downloaded by `fetch_binaries.ps1` during build.
 
 ## Build from source
 
-1. Download or clone this repository.
-2. Run `build.bat` from the project directory.
-3. The build script installs Python dependencies and obtains the required media tools.
-4. The Windows executable/build output is written by the build script.
+1. Install Python 3.10+ (include the Python launcher) and [Inno Setup 6](https://jrsoftware.org/isdl.php).
+2. Clone this repository:
 
-See [docs/BUILDING.md](docs/BUILDING.md) for details.
+   ```powershell
+   git clone https://github.com/Yokushiro/YT-Downloader.git
+   cd YT-Downloader
+   ```
+
+3. Run `build.bat`.
+4. The portable executable is created at `dist/YT-Downloader.exe`. If Inno Setup is installed, the installer is created in `installer/`.
+
+The build script downloads pinned FFmpeg binaries and Deno. If your network blocks certificate revocation checks, the FFmpeg downloader has a `curl --ssl-no-revoke` fallback. Use it only as a network-compatibility fallback; normal certificate-chain and hostname validation remain enabled.
 
 ## YouTube cookies
 
-Some videos require an authenticated YouTube session. Follow [docs/COOKIES.md](docs/COOKIES.md). Never commit your cookies file, credentials, or personal download logs.
+If YouTube requires authentication, export cookies in Netscape `cookies.txt` format and select the file in the application. See [docs/COOKIES.md](docs/COOKIES.md).
 
 ## Documentation
 
-- [Build instructions](docs/BUILDING.md)
-- [GPU encoding](docs/GPU-ENCODING.md)
-- [YouTube cookies](docs/COOKIES.md)
-- [Changelog (RU)](docs/CHANGELOG-RU.md)
+- [Changelog](docs/CHANGELOG-RU.md)
+- [GPU encoding guide](docs/GPU-ENCODING.md)
+- [Cookies guide](docs/COOKIES.md)
+- [Build and troubleshooting](docs/BUILDING.md)
 
-## Known limitations and testing status
+## Known limitations
 
-Hardware encoder availability depends on the exact GPU generation, driver, operating system, and FFmpeg build. The GTX 970 has been confirmed by the project maintainer to complete a short H.264 NVENC test with FFmpeg 7.1.1 on driver 582.78. That does not establish support for every GPU model or codec.
+- Hardware encoding availability depends on the exact GPU model, driver version, FFmpeg build and requested codec.
+- VP9 output uses software encoding in the current implementation.
+- Downloading and remuxing are not accelerated by the video encoder; GPU acceleration applies to supported transcoding stages.
+- YouTube may change its delivery/authentication mechanisms. Keep yt-dlp updated from the application when downloads stop working.
 
-A successful source-level check is not equivalent to a clean Windows install, packaged EXE validation, or full YouTube download test. Please report your Windows version, GPU model, driver version, FFmpeg version, and relevant log output when opening an issue. Remove cookies, tokens, and private URLs before sharing logs.
+## Publish the source and build a release
 
-## Contributing
+The repository includes a Windows GitHub Actions workflow. To upload the source tree from this ZIP and trigger the `v1.2.3` release workflow:
 
-Bug reports and pull requests are welcome. Please include reproducible steps and sanitized logs. Avoid uploading copyrighted media, personal cookies, or private credentials.
+1. Extract the project ZIP.
+2. Open PowerShell in the extracted project folder.
+3. Run `Set-ExecutionPolicy -Scope Process Bypass` if the current policy blocks local scripts.
+4. Run `.\publish-to-github.ps1`.
+5. Sign in through Git Credential Manager if Git requests authentication, then monitor the Actions page.
 
-## License
+The workflow creates the GitHub Release and attaches `YT-Downloader.exe` after the build succeeds. Do not treat a failed or still-running workflow as a published binary release.
 
-A license has not yet been selected for this repository. Until a license file is added, all rights are reserved by the copyright holder; do not assume the code is available for reuse under an open-source license.
+## Support the project
+
+If YT Downloader is useful to you, you can support development on [Boosty](https://boosty.to/yokushiro/donate).
+
+## Credits
+
+Created by **Lev (Yokushiro) Afanasyev**. Uses [yt-dlp](https://github.com/yt-dlp/yt-dlp), [FFmpeg](https://ffmpeg.org/) and [Deno](https://deno.com/).

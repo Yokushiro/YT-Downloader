@@ -1,18 +1,12 @@
 # YouTube cookies
 
-Некоторые видео YouTube доступны только после авторизации или подтверждения возраста. Приложение может использовать экспортированный файл cookies в формате Netscape.
+Use cookies only for your own YouTube account and comply with YouTube's terms.
 
-## Рекомендуемый сценарий экспорта
+1. Open a new Chrome Incognito window.
+2. Sign in to YouTube in that window.
+3. In the same tab, open `https://www.youtube.com/robots.txt`.
+4. Without opening other tabs, export cookies with **Get cookies.txt LOCALLY** in Netscape format.
+5. Close the Incognito window.
+6. In YT Downloader, select the exported `cookies.txt` file and run the cookie check.
 
-1. Откройте новое окно Chrome Incognito.
-2. Авторизуйтесь в YouTube.
-3. В этой же вкладке откройте `https://www.youtube.com/robots.txt`.
-4. Не открывая другие вкладки, экспортируйте cookies расширением Get cookies.txt LOCALLY в формате Netscape.
-5. Закройте окно Incognito.
-6. В YT Downloader выберите созданный `cookies.txt` и повторите загрузку.
-
-Названия меню/расширений могут изменяться; используйте локальный экспорт и проверяйте, что файл имеет формат Netscape.
-
-## Безопасность
-
-Cookies позволяют действовать от имени вашей сессии. Не отправляйте их другим людям, не добавляйте в Git и не прикладывайте к Issues. При подозрении на утечку завершите активные сессии Google и создайте новый экспорт только при необходимости.
+Do not share your cookies file. It can grant access to your account. The application logs must never contain cookie values.
